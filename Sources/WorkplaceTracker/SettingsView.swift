@@ -5,7 +5,6 @@ struct SettingsView: View {
     static let windowID = "settings"
 
     @ObservedObject var state: AppState
-    @State private var note = ""
 
     var body: some View {
         Form {
@@ -15,9 +14,9 @@ struct SettingsView: View {
                     ForEach(Workplace.allCases, id: \.self) { Text($0.label).tag(Optional($0)) }
                 }
                 .pickerStyle(.segmented)
-                TextField("Note", text: $note, prompt: Text("Add a note"))
+                TextField("Note", text: $state.noteDraft, prompt: Text("Add a note"))
                     .disabled(state.today == nil)
-                    .onSubmit { state.setNote(note) }
+                    .onSubmit { state.setNote(state.noteDraft) }
             }
             Section {
                 Toggle("Launch at login", isOn: Binding(get: { state.launchAtLogin }, set: state.setLaunchAtLogin))
@@ -42,10 +41,10 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 400)
         .fixedSize(horizontal: false, vertical: true)
-        .onAppear { note = state.today?.note ?? "" }
+        .onAppear { state.noteDraft = state.today?.note ?? "" }
         // Closing the window or clicking elsewhere saves the note too.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
-            state.setNote(note)
+            state.setNote(state.noteDraft)
         }
     }
 

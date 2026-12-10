@@ -9,6 +9,9 @@ final class AppState: ObservableObject {
     @Published private(set) var error: String?
     @Published private(set) var needsLocation = false
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
+    /// The note being edited in Settings. Kept here rather than in `@State`, which is a macro
+    /// in newer SDKs and needs a compiler plugin that ships only with Xcode.
+    @Published var noteDraft = ""
 
     let config = Config.load()
     private let store: CSVStore
